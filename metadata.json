@@ -1,0 +1,6 @@
+{
+  "name": "The Department of Making You Smile",
+  "description": "A five-chapter interactive cinematic birthday experience from the Government of Unnecessary Affection.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": []
+}
