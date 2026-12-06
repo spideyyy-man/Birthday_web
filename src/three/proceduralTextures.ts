@@ -583,11 +583,11 @@ export function createTypewriterKeycapAtlas(
 }
 
 /**
- * Rich nostalgic Charcoal Blue (#20232B) / Muted Teal (#39434A) / Dusty Brown (#765A55)
- * dome backdrop for Environment 2 — Evidence Archive.
+ * Rich Nocturnal Peacock-Teal (#08161D -> #112C36) & Warm Amber Gallery Glow
+ * dome backdrop for Environment 2 — Evidence Archive (Memory Darkroom Vault).
  */
 export function createNostalgicArchiveBackdropTexture(): THREE.CanvasTexture {
-  const w = 128;
+  const w = 512;
   const h = 512;
   const canvas = document.createElement('canvas');
   canvas.width = w;
@@ -595,25 +595,91 @@ export function createNostalgicArchiveBackdropTexture(): THREE.CanvasTexture {
   const ctx = canvas.getContext('2d')!;
 
   const grad = ctx.createLinearGradient(0, 0, 0, h);
-  grad.addColorStop(0.0, '#191C24');
-  grad.addColorStop(0.28, '#20232B');
-  grad.addColorStop(0.54, '#39434A');
-  grad.addColorStop(0.76, '#504242');
-  grad.addColorStop(0.9, '#322B30');
-  grad.addColorStop(1.0, '#1B1E26');
+  grad.addColorStop(0.0, '#050E14');
+  grad.addColorStop(0.24, '#091A23');
+  grad.addColorStop(0.46, '#12313D');
+  grad.addColorStop(0.64, '#1B363C');
+  grad.addColorStop(0.78, '#232022');
+  grad.addColorStop(0.92, '#10141A');
+  grad.addColorStop(1.0, '#060B10');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, w, h);
 
-  // Subtle warm amber archival gallery spotlight glow along the equator
-  const glow = ctx.createRadialGradient(w * 0.5, h * 0.52, 8, w * 0.5, h * 0.52, h * 0.34);
-  glow.addColorStop(0, 'rgba(196, 169, 137, 0.22)');
-  glow.addColorStop(0.55, 'rgba(167, 125, 104, 0.10)');
-  glow.addColorStop(1, 'rgba(32, 35, 43, 0)');
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, w, h);
+  // Subtle vertical gallery wall ribbing / architectural depth
+  ctx.strokeStyle = 'rgba(214, 176, 122, 0.045)';
+  ctx.lineWidth = 2;
+  for (let x = 0; x < w; x += 24) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, h);
+    ctx.stroke();
+  }
+
+  // Warm amber exhibition wall-wash pools along the horizon
+  const pools: Array<[number, number, number, string]> = [
+    [w * 0.25, h * 0.48, h * 0.28, 'rgba(218, 166, 102, 0.16)'],
+    [w * 0.5, h * 0.45, h * 0.34, 'rgba(232, 184, 118, 0.20)'],
+    [w * 0.78, h * 0.49, h * 0.26, 'rgba(182, 122, 92, 0.14)'],
+  ];
+  for (const [cx, cy, r, color] of pools) {
+    const glow = ctx.createRadialGradient(cx, cy, 6, cx, cy, r);
+    glow.addColorStop(0, color);
+    glow.addColorStop(0.55, 'rgba(22, 54, 66, 0.08)');
+    glow.addColorStop(1, 'rgba(6, 14, 20, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, w, h);
+  }
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/**
+ * Polished dark slate-teal & inlaid brass-seam gallery floor texture for Environment 2.
+ */
+export function createArchiveGalleryFloorTexture(maxAnisotropy: number): THREE.CanvasTexture {
+  const size = 512;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.fillStyle = '#0B171E';
+  ctx.fillRect(0, 0, size, size);
+
+  // Subtle stone veining variations
+  for (let i = 0; i < 180; i++) {
+    const x = (i * 97) % size;
+    const y = (i * 53) % size;
+    const rw = 40 + ((i * 29) % 110);
+    const rh = 18 + ((i * 17) % 54);
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(24, 56, 68, 0.16)' : 'rgba(6, 12, 18, 0.22)';
+    ctx.fillRect(x, y, rw, rh);
+  }
+
+  // Refined museum terrazzo / slate tile grid with subtle warm brass inlay seams
+  const step = 128;
+  ctx.strokeStyle = 'rgba(210, 174, 122, 0.18)';
+  ctx.lineWidth = 1.5;
+  for (let p = 0; p <= size; p += step) {
+    ctx.beginPath();
+    ctx.moveTo(p, 0);
+    ctx.lineTo(p, size);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(0, p);
+    ctx.lineTo(size, p);
+    ctx.stroke();
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(7, 7);
+  tex.anisotropy = maxAnisotropy;
   return tex;
 }
 
@@ -879,4 +945,260 @@ export function createWishPaperTexture(
   tex.anisotropy = maxAnisotropy;
   return tex;
 }
+
+/**
+ * Pebbled oxblood-burgundy desk blotter leather with subtle recessed gold-thread perimeter stitching.
+ */
+export function createLeatherTexture(maxAnisotropy: number): {
+  map: THREE.CanvasTexture;
+  bumpMap: THREE.CanvasTexture;
+} {
+  const size = 512;
+  const colorCanvas = document.createElement('canvas');
+  colorCanvas.width = size;
+  colorCanvas.height = size;
+  const ctx = colorCanvas.getContext('2d')!;
+
+  const bumpCanvas = document.createElement('canvas');
+  bumpCanvas.width = size;
+  bumpCanvas.height = size;
+  const bCtx = bumpCanvas.getContext('2d')!;
+
+  // Rich oxblood leather base with subtle worn sheen center
+  const baseGrad = ctx.createRadialGradient(size * 0.5, size * 0.48, 24, size * 0.5, size * 0.5, size * 0.7);
+  baseGrad.addColorStop(0, '#5A1B27');
+  baseGrad.addColorStop(0.65, '#42121C');
+  baseGrad.addColorStop(1, '#2D0B12');
+  ctx.fillStyle = baseGrad;
+  ctx.fillRect(0, 0, size, size);
+
+  bCtx.fillStyle = '#7C7C7C';
+  bCtx.fillRect(0, 0, size, size);
+
+  // Fine organic leather pebble grain
+  for (let i = 0; i < 4200; i++) {
+    const x = ((i * 197 + (i % 13) * 31) % size);
+    const y = ((i * 353 + (i % 17) * 23) % size);
+    const r = 1.1 + (i % 3) * 0.55;
+    const bright = i % 2 === 0;
+    ctx.fillStyle = bright ? 'rgba(116, 40, 56, 0.16)' : 'rgba(20, 6, 10, 0.22)';
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    const bv = bright ? 156 : 94;
+    bCtx.fillStyle = `rgb(${bv},${bv},${bv})`;
+    bCtx.beginPath();
+    bCtx.arc(x, y, r, 0, Math.PI * 2);
+    bCtx.fill();
+  }
+
+  // Subtle recessed double border tooling + fine gold stitch dashes
+  ctx.strokeStyle = 'rgba(22, 6, 10, 0.55)';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(18, 18, size - 36, size - 36);
+
+  ctx.strokeStyle = 'rgba(212, 172, 104, 0.42)';
+  ctx.lineWidth = 1.4;
+  ctx.setLineDash([7, 6]);
+  ctx.strokeRect(24, 24, size - 48, size - 48);
+  ctx.setLineDash([]);
+
+  const map = new THREE.CanvasTexture(colorCanvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = maxAnisotropy;
+
+  const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+  bumpMap.anisotropy = maxAnisotropy;
+
+  return { map, bumpMap };
+}
+
+/**
+ * Natural veined marble / warm travertine texture + subtle polished mineral bump map.
+ */
+export function createMarbleVeinedTexture(
+  maxAnisotropy: number,
+  baseHex = '#EDE3D3',
+  veinHex = '#C2B19B',
+  accentHex = '#9E8B74'
+): {
+  map: THREE.CanvasTexture;
+  bumpMap: THREE.CanvasTexture;
+} {
+  const size = 512;
+  const colorCanvas = document.createElement('canvas');
+  colorCanvas.width = size;
+  colorCanvas.height = size;
+  const ctx = colorCanvas.getContext('2d')!;
+
+  const bumpCanvas = document.createElement('canvas');
+  bumpCanvas.width = size;
+  bumpCanvas.height = size;
+  const bCtx = bumpCanvas.getContext('2d')!;
+
+  ctx.fillStyle = baseHex;
+  ctx.fillRect(0, 0, size, size);
+  bCtx.fillStyle = '#848484';
+  bCtx.fillRect(0, 0, size, size);
+
+  // Soft cloudy mineral washes
+  for (let i = 0; i < 24; i++) {
+    const cx = (i * 113 + 37) % size;
+    const cy = (i * 79 + 61) % size;
+    const r = 68 + (i % 5) * 28;
+    const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, r);
+    grad.addColorStop(0, i % 2 === 0 ? 'rgba(255, 252, 245, 0.22)' : 'rgba(138, 120, 98, 0.11)');
+    grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, size, size);
+  }
+
+  // Organic meandering mineral veins
+  for (let v = 0; v < 16; v++) {
+    const startY = (v / 16) * size;
+    ctx.strokeStyle = v % 3 === 0 ? accentHex : veinHex;
+    ctx.globalAlpha = v % 3 === 0 ? 0.28 : 0.22;
+    ctx.lineWidth = v % 4 === 0 ? 2.6 : 1.1;
+    ctx.beginPath();
+    ctx.moveTo(0, startY);
+
+    bCtx.strokeStyle = 'rgb(112,112,112)';
+    bCtx.lineWidth = ctx.lineWidth;
+    bCtx.beginPath();
+    bCtx.moveTo(0, startY);
+
+    for (let x = 24; x <= size; x += 24) {
+      const y =
+        startY +
+        Math.sin(x * 0.015 + v * 1.3) * 26 +
+        Math.cos(x * 0.042 + v * 0.7) * 9;
+      ctx.lineTo(x, y);
+      bCtx.lineTo(x, y);
+    }
+    ctx.stroke();
+    bCtx.stroke();
+  }
+  ctx.globalAlpha = 1;
+
+  const map = new THREE.CanvasTexture(colorCanvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.wrapS = map.wrapT = THREE.RepeatWrapping;
+  map.anisotropy = maxAnisotropy;
+
+  const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+  bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
+  bumpMap.anisotropy = maxAnisotropy;
+
+  return { map, bumpMap };
+}
+
+/**
+ * Sculpted mossy twilight garden stone texture + bump map for Chapter 4 islands & pedestals.
+ */
+export function createGardenStoneTexture(maxAnisotropy: number): {
+  map: THREE.CanvasTexture;
+  bumpMap: THREE.CanvasTexture;
+} {
+  const size = 512;
+  const colorCanvas = document.createElement('canvas');
+  colorCanvas.width = size;
+  colorCanvas.height = size;
+  const ctx = colorCanvas.getContext('2d')!;
+
+  const bumpCanvas = document.createElement('canvas');
+  bumpCanvas.width = size;
+  bumpCanvas.height = size;
+  const bCtx = bumpCanvas.getContext('2d')!;
+
+  ctx.fillStyle = '#3B3151';
+  ctx.fillRect(0, 0, size, size);
+  bCtx.fillStyle = '#7E7E7E';
+  bCtx.fillRect(0, 0, size, size);
+
+  // Subtle carved limestone mottling & soft twilight lichen patches
+  for (let i = 0; i < 650; i++) {
+    const x = (i * 139 + (i % 11) * 19) % size;
+    const y = (i * 227 + (i % 7) * 29) % size;
+    const r = 4 + (i % 14);
+    const kind = i % 5;
+    if (kind === 0) ctx.fillStyle = 'rgba(116, 94, 134, 0.16)';
+    else if (kind === 1) ctx.fillStyle = 'rgba(42, 32, 62, 0.24)';
+    else if (kind === 2) ctx.fillStyle = 'rgba(84, 108, 92, 0.13)'; // twilight sage moss
+    else ctx.fillStyle = 'rgba(162, 132, 152, 0.10)';
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    const bv = kind === 1 ? 94 : kind === 0 ? 158 : 132;
+    bCtx.fillStyle = `rgb(${bv},${bv},${bv})`;
+    bCtx.beginPath();
+    bCtx.arc(x, y, r * 0.85, 0, Math.PI * 2);
+    bCtx.fill();
+  }
+
+  const map = new THREE.CanvasTexture(colorCanvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.wrapS = map.wrapT = THREE.RepeatWrapping;
+  map.anisotropy = maxAnisotropy;
+
+  const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+  bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
+  bumpMap.anisotropy = maxAnisotropy;
+
+  return { map, bumpMap };
+}
+
+/**
+ * Fine tactile cotton rag paper bump map for matte photo borders, typewriter sheets, and envelopes.
+ */
+export function createArchivalMattePaperTexture(maxAnisotropy: number): THREE.CanvasTexture {
+  const size = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.fillStyle = '#808080';
+  ctx.fillRect(0, 0, size, size);
+
+  for (let i = 0; i < 2400; i++) {
+    const x = (i * 173 + (i % 19) * 13) % size;
+    const y = (i * 97 + (i % 23) * 11) % size;
+    const v = i % 2 === 0 ? 148 : 108;
+    ctx.fillStyle = `rgb(${v},${v},${v})`;
+    ctx.fillRect(x, y, (i % 3) + 1, 1);
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(2, 2);
+  tex.anisotropy = maxAnisotropy;
+  return tex;
+}
+
+/**
+ * Matching vertical pleated bump map for Cabernet velvet theatre curtains in Environment 5B.
+ */
+export function createVelvetFoldBumpTexture(maxAnisotropy: number): THREE.CanvasTexture {
+  const size = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d')!;
+
+  for (let x = 0; x < size; x += 2) {
+    const fold = Math.sin((x / size) * Math.PI * 16) * 0.5 + 0.5;
+    const v = Math.round(64 + fold * 136);
+    ctx.fillStyle = `rgb(${v},${v},${v})`;
+    ctx.fillRect(x, 0, 2, size);
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(5, 1);
+  tex.anisotropy = maxAnisotropy;
+  return tex;
+}
+
 

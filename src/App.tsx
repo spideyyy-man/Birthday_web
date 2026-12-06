@@ -20,6 +20,10 @@ import {
   sceneToNavChapter,
   type ExperienceProgress,
 } from './core/experienceState';
+import {
+  clampCandleCount,
+  parseGiftFromLocation,
+} from './core/personalizationCodec';
 import { audioManager } from './core/audioManager';
 import type { SceneInteractionState } from './three/chapterBuilders';
 import { SceneViewport, type SceneHitPayload } from './three/SceneViewport';
@@ -50,10 +54,24 @@ export default function App() {
     []
   );
 
-  const [content, setContent] = useState<BirthdayContentConfig>(() => loadSavedContent());
+  const initialGift = useMemo(
+    () =>
+      typeof window !== 'undefined'
+        ? parseGiftFromLocation(window.location.search, window.location.hash)
+        : { content: null, recipientMode: false },
+    []
+  );
+
+  const [content, setContent] = useState<BirthdayContentConfig>(
+    () => initialGift.content ?? loadSavedContent()
+  );
+  const [recipientPreview, setRecipientPreview] = useState<boolean>(false);
+  const [storageWarning, setStorageWarning] = useState<string | null>(null);
+  const isRecipientMode = initialGift.recipientMode || recipientPreview;
+
   const [progress, setProgress] = useState<ExperienceProgress>(() =>
     createInitialProgress(
-      content.chapter5.candleCount,
+      clampCandleCount(content.chapter5.candleCount),
       initialRoute.chapter,
       initialRoute.scene
     )
@@ -128,6 +146,7 @@ export default function App() {
   });
   const [skipAnimations, setSkipAnimations] = useState<boolean>(initialRoute.skipAnimations);
   const [fallback2D, setFallback2D] = useState<boolean>(false);
+  const [scene1Ready, setScene1Ready] = useState<boolean>(false);
   const [settingsOpen, setSettingsOpen] = useState<boolean>(false);
 
   // Subscribe to audio mute state
@@ -186,6 +205,9 @@ export default function App() {
       setHoveredGiftId(null);
       setLetterExitFolding(false);
 
+      if (targetScene === 1) {
+        setScene1Ready(false);
+      }
       if (targetScene === 'letter') {
         setLetterStage(skipAnimations ? 'reading' : 'sealed');
         setLetterTypingProgress(skipAnimations ? 1 : 0);
@@ -351,13 +373,45 @@ export default function App() {
   }, []);
 
   const handleUpdateContent = useCallback((next: BirthdayContentConfig) => {
-    setContent(next);
-    saveContent(next);
+    const nextCandles = clampCandleCount(next.chapter5.candleCount);
+    const normalized: BirthdayContentConfig =
+      nextCandles === next.chapter5.candleCount
+        ? next
+        : { ...next, chapter5: { ...next.chapter5, candleCount: nextCandles } };
+
+    setContent(normalized);
+    setProgress((prev) => {
+      if (prev.extinguishedCandles.length === nextCandles) return prev;
+      return {
+        ...prev,
+        extinguishedCandles: Array.from(
+          { length: nextCandles },
+          (_, idx) => prev.extinguishedCandles[idx] ?? false
+        ),
+        celebrationTriggered: false,
+      };
+    });
+
+    const saved = saveContent(normalized);
+    setStorageWarning(
+      saved
+        ? null
+        : 'Browser storage is full — try resetting a large photo or exporting a .json gift file.'
+    );
   }, []);
 
   const handleResetContent = useCallback(() => {
     clearSavedContent();
+    setStorageWarning(null);
     setContent(DEFAULT_BIRTHDAY_CONTENT);
+    setProgress((prev) => ({
+      ...prev,
+      extinguishedCandles: Array.from(
+        { length: DEFAULT_BIRTHDAY_CONTENT.chapter5.candleCount },
+        () => false
+      ),
+      celebrationTriggered: false,
+    }));
   }, []);
 
   const allWishesExplored = areAllWishesExplored(
@@ -430,6 +484,9 @@ export default function App() {
         forceFallback2D={fallback2D}
         onSceneHit={handleSceneHit}
         onSceneHover={handleSceneHover}
+        onSceneReady={(readyScene) => {
+          if (readyScene === 1) setScene1Ready(true);
+        }}
       />
 
       {/* Whisper-minimal floating corner controls (no persistent navbar) */}
@@ -438,17 +495,34 @@ export default function App() {
         completedChapters={progress.completedChapters}
         websiteTitle={content.websiteTitle}
         isMuted={isMuted}
+        hidePersonalize={isRecipientMode}
         onSelectChapter={handleSelectNavChapter}
         onSelectScene={requestSceneTransition}
         onToggleMute={() => audioManager.toggleMute()}
         onOpenSettings={() => setSettingsOpen(true)}
       />
 
+      {/* Discreet exit pill ONLY when the creator manually toggled Recipient Preview */}
+      {recipientPreview && !initialGift.recipientMode && (
+        <button
+          type="button"
+          data-testid="exit-recipient-preview-btn"
+          onClick={() => {
+            setRecipientPreview(false);
+            setSettingsOpen(true);
+          }}
+          className="fixed bottom-4 left-4 z-40 rounded-full border border-[#E8DCC7]/28 bg-[#181316]/90 px-3.5 py-1.5 font-sans text-[11px] font-medium text-[#E8DCC7] shadow-lg transition-colors hover:border-[#C29A65] hover:text-[#C29A65] cursor-pointer"
+        >
+          Exit Recipient Preview
+        </button>
+      )}
+
       {/* Active Chapter Stage — scroll drives story within chapters; clicks navigate between chapters */}
       <main className="relative z-10 min-h-screen w-full">
         {progress.activeScene === 1 && (
           <Chapter1Investigation
             content={content}
+            sceneReady={scene1Ready || fallback2D}
             skipAnimations={skipAnimations}
             reducedMotion={reducedMotion}
             onSyncTypewriter={setCh1Sync}
@@ -532,14 +606,21 @@ export default function App() {
 
       {/* Preserved Live Personalization & Accessibility Drawer */}
       <PersonalizeDrawer
-        open={settingsOpen}
+        open={settingsOpen && !isRecipientMode}
+        activeScene={progress.activeScene}
         content={content}
+        storageWarning={storageWarning}
         reducedMotion={reducedMotion}
         skipAnimations={skipAnimations}
         fallback2D={fallback2D}
         onClose={() => setSettingsOpen(false)}
         onUpdateContent={handleUpdateContent}
         onResetContent={handleResetContent}
+        onPreviewScene={requestSceneTransition}
+        onEnterRecipientPreview={() => {
+          setSettingsOpen(false);
+          setRecipientPreview(true);
+        }}
         onToggleReducedMotion={setReducedMotion}
         onToggleSkipAnimations={setSkipAnimations}
         onToggleFallback2D={setFallback2D}

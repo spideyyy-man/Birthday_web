@@ -56,19 +56,22 @@ export function Chapter2Evidence({
     content.birthdayDate
   );
 
-  // Distinct per-memory typography placement matching each 3D photograph's unique spatial framing
+  // Distinct per-memory typography placement on desktop; unified lower-half staging on mobile portrait
   const layoutIndex = scrollState.activeIndex % 4;
   const stagePositionClass =
     layoutIndex === 0
-      ? 'items-end justify-end pb-4 md:items-center md:justify-end md:pb-0' // Polaroid left -> text right
+      ? 'items-end justify-center pb-2 text-center md:items-center md:justify-end md:pb-0 md:text-left'
       : layoutIndex === 1
-        ? 'items-end justify-center pb-5 md:pb-8 text-center' // Wide 35mm upper-center -> text centered below
+        ? 'items-end justify-center pb-2 text-center md:pb-4'
         : layoutIndex === 2
-          ? 'items-end justify-start pb-4 md:items-center md:justify-start md:pb-0' // Vertical strip right -> text left
-          : 'items-end justify-end pb-5 md:pb-10'; // Tilted print upper-left -> text lower-right
+          ? 'items-end justify-center pb-2 text-center md:items-center md:justify-start md:pb-0 md:text-left'
+          : 'items-end justify-center pb-2 text-center md:items-center md:justify-end md:pb-0 md:text-left';
 
   const captionContainerClass =
-    layoutIndex === 1 ? 'w-full max-w-[640px]' : 'w-full max-w-[430px]';
+    layoutIndex === 1 ? 'w-full max-w-[640px]' : 'w-full max-w-[470px]';
+
+  const dividerAlignmentClass =
+    layoutIndex === 1 ? 'mx-auto' : 'mx-auto md:mx-0';
 
   return (
     <section
@@ -77,54 +80,51 @@ export function Chapter2Evidence({
       data-testid="chapter-2-stage"
       className="relative w-full min-h-[690vh] select-none"
     >
-      {/* Sticky Full-Viewport Editorial Overlay over the Floating 3D Gallery */}
-      <div className="pointer-events-none sticky top-0 flex h-screen w-full flex-col justify-between px-6 pb-8 pt-6 md:px-12 md:pb-10 md:pt-8">
-        {/* Top-Left Uncluttered Title — zero chapter numbers, zero top-right 02/04 counter */}
+      {/* Sticky Full-Viewport Editorial Overlay over the Nocturnal Gallery */}
+      <div className="pointer-events-none sticky top-0 flex h-screen w-full flex-col justify-between px-5 pb-6 pt-14 sm:px-8 sm:pb-8 sm:pt-6 md:px-12 md:pb-10 md:pt-7">
+        {/* Top-Center Borderless Gallery Header — 100% unobstructed on desktop and mobile */}
         <div
-          className="max-w-[460px] pr-36"
-          style={{ textShadow: '0 2px 18px rgba(12, 15, 22, 0.88)' }}
+          className="mx-auto w-full max-w-[580px] text-center"
+          style={{
+            textShadow:
+              '0 2px 10px rgba(4, 12, 18, 0.98), 0 6px 26px rgba(4, 12, 18, 0.90)',
+          }}
         >
-          <p className="font-sans text-[11px] font-medium tracking-[0.14em] text-[#C4A989]/90">
+          <p className="font-ev-hand text-[19px] font-medium leading-tight tracking-[0.03em] text-[#F0D4A8] sm:text-[22px] md:text-[24px]">
             {content.organisationName}
           </p>
-          <h1 className="mt-1 font-ev-title text-[30px] leading-[1.06] tracking-[-0.01em] text-[#F3E9DA] md:text-[38px]">
+          <h1 className="mt-0.5 font-ev-hand text-[36px] font-semibold leading-[0.98] text-[#FFF8EE] sm:text-[46px] md:text-[54px]">
             {content.chapter2.headline}
           </h1>
         </div>
 
-        {/* Dynamic Per-Item Spatial Typography (hidden during wide establishing shot so all photos breathe) */}
+        {/* Dynamic Per-Item Organic Typography — Handwritten Ink Style Across Every Memory */}
         <div
           className={`mx-auto my-auto flex w-full max-w-[1380px] flex-1 transition-all duration-500 ${stagePositionClass}`}
         >
           {!scrollState.isWideIntro && scrollState.outroProgress < 0.72 && (
             <div
               data-testid="evidence-caption-column"
-              className={`${captionContainerClass} transition-opacity duration-500`}
+              className={`${captionContainerClass} px-2 py-2 transition-opacity duration-500 sm:px-3`}
               style={{
                 opacity: scrollState.captionOpacity,
-                textShadow: '0 2px 20px rgba(12, 15, 22, 0.94)',
+                textShadow:
+                  '0 2px 10px rgba(4, 11, 16, 0.98), 0 4px 22px rgba(4, 11, 16, 0.94), 0 0 38px rgba(4, 11, 16, 0.84)',
               }}
             >
-              <p
-                data-testid="evidence-active-number"
-                className="font-sans text-[12px] tracking-[0.12em] text-[#C4A989]"
-              >
-                {activeItem.evidenceNumber}
-              </p>
-
               <h2
                 data-testid="evidence-active-title"
-                className="mt-1.5 font-ev-title text-[32px] leading-[1.08] tracking-[-0.01em] text-[#F3E9DA] sm:text-[42px]"
+                className="font-ev-hand text-[36px] font-semibold leading-[1.04] text-[#FFF9F0] sm:text-[46px] md:text-[54px]"
               >
                 {activeItem.title}
               </h2>
 
               <div
-                className={`mt-3.5 h-px w-14 bg-[#A77D68]/70 ${layoutIndex === 1 ? 'mx-auto' : ''}`}
+                className={`mt-2 h-px w-16 bg-[#EBD0A4]/60 sm:mt-3 ${dividerAlignmentClass}`}
                 aria-hidden="true"
               />
 
-              <div className="mt-3.5 min-h-[3.75rem] font-sans text-[15px] leading-[1.72] text-[#EADFD0]/95 sm:text-[16px]">
+              <div className="mt-2.5 min-h-[2.75rem] font-ev-hand text-[23px] leading-[1.32] text-[#F7F1E7] sm:mt-3 sm:min-h-[3.25rem] sm:text-[27px] md:text-[29px]">
                 <Typewriter
                   key={`ev-desc-${activeItem.id}-${descriptionText}`}
                   text={descriptionText}
@@ -138,27 +138,16 @@ export function Chapter2Evidence({
               {personalNoteText.trim() && (
                 <p
                   data-testid="evidence-active-annotation"
-                  className="mt-3 font-ev-hand text-[23px] leading-snug text-[#D9BFA6]"
+                  className="mt-2 font-ev-hand text-[22px] leading-[1.3] text-[#F5D6B0] sm:mt-2.5 sm:text-[26px]"
                 >
                   {personalNoteText}
-                </p>
-              )}
-
-              {activeItem.photoAttribution && (
-                <p
-                  data-testid="evidence-photo-credit"
-                  className="mt-3 font-sans text-[10px] tracking-[0.06em] text-[#C4A989]/55"
-                >
-                  {activeItem.photoAttribution.photographer !== 'Pexels Contributor'
-                    ? `Photo by ${activeItem.photoAttribution.photographer} · ${activeItem.photoAttribution.source}`
-                    : `Photo via ${activeItem.photoAttribution.source}`}
                 </p>
               )}
             </div>
           )}
         </div>
 
-        {/* Bottom Row: Subtle depth whisper -> Diegetic Archive Folio Tab to Character Study */}
+        {/* Bottom Row: Subtle depth whisper -> Natural Borderless Continuation to Character Study */}
         <div className="mx-auto flex w-full max-w-[1380px] items-end justify-between gap-4">
           <div className="flex items-center gap-2" aria-hidden="true">
             {items.map((item, idx) => {
@@ -172,14 +161,14 @@ export function Chapter2Evidence({
               return (
                 <span
                   key={item.id}
-                  className="block h-[2px] rounded-full transition-all duration-400"
+                  className="block h-[2.5px] rounded-full transition-all duration-400"
                   style={{
-                    width: isCurrent ? '24px' : '10px',
+                    width: isCurrent ? '26px' : '10px',
                     backgroundColor: isCurrent
-                      ? '#C4A989'
+                      ? '#F0D4A8'
                       : isPast
-                        ? 'rgba(196, 169, 137, 0.42)'
-                        : 'rgba(196, 169, 137, 0.16)',
+                        ? 'rgba(240, 212, 168, 0.55)'
+                        : 'rgba(240, 212, 168, 0.24)',
                   }}
                 />
               );
@@ -189,36 +178,40 @@ export function Chapter2Evidence({
           {scrollState.outroProgress > 0.15 ? (
             <div
               data-testid="ch2-outro-cta"
-              className="pointer-events-auto flex flex-col items-end gap-2.5 text-right transition-all duration-500"
+              className="pointer-events-auto flex flex-col items-end gap-1 text-right transition-all duration-500"
               style={{
                 opacity: scrollState.outroProgress,
                 transform: `translateY(${(1 - scrollState.outroProgress) * 14}px)`,
-                textShadow: '0 2px 14px rgba(12, 15, 22, 0.9)',
+                textShadow:
+                  '0 2px 10px rgba(4, 11, 16, 0.98), 0 6px 24px rgba(4, 11, 16, 0.90)',
               }}
             >
-              <p className="font-ev-hand text-[24px] text-[#C4A989]">
+              <p className="font-ev-hand text-[23px] text-[#F0D4A8] sm:text-[27px]">
                 There&apos;s more to this person...
               </p>
               <button
                 type="button"
                 data-testid="ch2-continue-btn"
                 onClick={onNextChapter}
-                className="group inline-flex items-center gap-3 border-b border-[#C4A989]/70 pb-1.5 font-ev-title text-[24px] tracking-wide text-[#F3E9DA] transition-all hover:border-[#F3E9DA] hover:text-[#C4A989] cursor-pointer"
+                className="group inline-flex items-center gap-2.5 border-b border-[#F0D4A8]/85 pb-0.5 font-ev-hand text-[28px] font-semibold tracking-[0.01em] text-[#FFF8EE] transition-all hover:border-[#FFF8EE] hover:text-[#F0D4A8] sm:gap-3 sm:text-[34px] cursor-pointer"
               >
                 <span>Open Character Study</span>
                 <ArrowRight
-                  className="h-4 w-4 text-[#C4A989] transition-transform duration-300 group-hover:translate-x-1"
+                  className="h-4 w-4 text-[#F0D4A8] transition-transform duration-300 group-hover:translate-x-1"
                   aria-hidden="true"
                 />
               </button>
             </div>
           ) : (
             <div
-              className="flex items-center gap-2 font-sans text-[12px] tracking-[0.08em] text-[#C4A989]/80 transition-opacity duration-500"
-              style={{ opacity: Math.max(0.2, 1 - progress * 1.4) }}
+              className="flex items-center gap-1.5 font-ev-hand text-[19px] font-medium tracking-[0.02em] text-[#F4DEC0] transition-opacity duration-500 sm:gap-2 sm:text-[22px]"
+              style={{
+                opacity: Math.max(0.65, 1 - progress * 0.85),
+                textShadow: '0 2px 12px rgba(4, 11, 16, 0.96)',
+              }}
             >
               <span>Scroll gently through the archive</span>
-              <ChevronDown className="h-3.5 w-3.5 animate-bounce" aria-hidden="true" />
+              <ChevronDown className="h-4 w-4 animate-bounce text-[#F0D4A8]" aria-hidden="true" />
             </div>
           )}
         </div>

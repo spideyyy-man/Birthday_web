@@ -35,6 +35,7 @@ export interface SceneViewportProps {
   forceFallback2D?: boolean;
   onSceneHit: (hit: SceneHitPayload) => void;
   onSceneHover?: (hit: SceneHitPayload | null) => void;
+  onSceneReady?: (readyScene: SceneId) => void;
 }
 
 function detectWebGLSupport(): { supported: boolean; isSoftwareGl: boolean } {
@@ -62,6 +63,7 @@ export function SceneViewport({
   forceFallback2D = false,
   onSceneHit,
   onSceneHover,
+  onSceneReady,
 }: SceneViewportProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [webglUnavailable, setWebglUnavailable] = useState(false);
@@ -74,12 +76,14 @@ export function SceneViewport({
   const stateRef = useRef<SceneInteractionState>(interactionState);
   const onHitRef = useRef(onSceneHit);
   const onHoverRef = useRef(onSceneHover);
+  const onReadyRef = useRef(onSceneReady);
 
   sceneIdRef.current = sceneId;
   contentRef.current = content;
   stateRef.current = interactionState;
   onHitRef.current = onSceneHit;
   onHoverRef.current = onSceneHover;
+  onReadyRef.current = onSceneReady;
 
   const swapSceneRef = useRef<((nextScene: SceneId, force?: boolean) => void) | null>(null);
 
@@ -91,6 +95,7 @@ export function SceneViewport({
     const { supported, isSoftwareGl } = detectWebGLSupport();
     if (!supported) {
       setWebglUnavailable(true);
+      onReadyRef.current?.(sceneIdRef.current);
       return;
     }
 
@@ -103,12 +108,13 @@ export function SceneViewport({
       });
     } catch {
       setWebglUnavailable(true);
+      onReadyRef.current?.(sceneIdRef.current);
       return;
     }
 
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.98;
+    renderer.toneMappingExposure = 1.03;
     renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = !isSoftwareGl;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -156,7 +162,17 @@ export function SceneViewport({
       scene.add(handle.root);
 
       scene.environmentIntensity =
-        targetScene === 3 ? 0.56 : targetScene === 'letter' ? 0.32 : 0.24;
+        targetScene === 3
+          ? 0.95
+          : targetScene === 'letter'
+            ? 0.48
+            : targetScene === 5
+              ? 0.46
+              : targetScene === 2
+                ? 0.44
+                : targetScene === 4
+                  ? 0.44
+                  : 0.42;
 
       camera.fov = handle.defaultFov;
       if (targetScene === 1) camera.position.set(-1.68, 2.58, 4.92);
@@ -178,6 +194,7 @@ export function SceneViewport({
       setHoverLabel(null);
       onHoverRef.current?.(null);
       setSceneReady(true);
+      onReadyRef.current?.(targetScene);
     };
 
     swapSceneRef.current = loadScene;
@@ -356,6 +373,7 @@ export function SceneViewport({
     }
   }, [
     forceFallback2D,
+    content.organisationName,
     content.recipientName,
     content.chapter2.items,
     content.chapter3.stars,

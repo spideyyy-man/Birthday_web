@@ -409,12 +409,13 @@ export function loadSavedContent(): BirthdayContentConfig {
   }
 }
 
-export function saveContent(content: BirthdayContentConfig): void {
-  if (typeof window === 'undefined') return;
+export function saveContent(content: BirthdayContentConfig): boolean {
+  if (typeof window === 'undefined') return true;
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(content));
+    return true;
   } catch {
-    // Ignore storage quota errors cleanly
+    return false;
   }
 }
 

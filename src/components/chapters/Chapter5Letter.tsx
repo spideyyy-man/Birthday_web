@@ -202,38 +202,46 @@ export function Chapter5Letter({
       data-testid="chapter-letter-stage"
       className="relative min-h-[440vh] w-full"
     >
-      <div className="pointer-events-none sticky top-0 flex min-h-screen w-full flex-col justify-between px-5 pb-7 pt-6 sm:px-8 md:px-12 md:pt-8">
-        {/* Top Minimal Golden Hour Header — visible before unfolding; fades gently as stationery rises */}
+      <div className="pointer-events-none sticky top-0 flex min-h-screen w-full flex-col justify-between px-4 pb-6 pt-5 sm:px-8 sm:pb-7 sm:pt-6 md:px-12 md:pt-8">
+        {/* Top Minimal Golden Hour Header — borderless typography, fades gently as stationery rises */}
         <header
-          className={`mx-auto flex w-full max-w-[1160px] flex-wrap items-center justify-between gap-3 pr-36 select-none transition-opacity duration-700 ${
+          className={`mx-auto flex w-full max-w-[1160px] flex-wrap items-center justify-between gap-3 pr-28 sm:pr-36 select-none transition-opacity duration-700 ${
             letterState.isReading ? 'opacity-0' : 'opacity-100'
           }`}
         >
-          <div style={{ textShadow: '0 2px 16px rgba(24, 16, 30, 0.85)' }}>
-            <p className="font-sans text-[11px] font-medium tracking-[0.14em] text-[#F5DFC0]">
+          <div
+            style={{
+              textShadow:
+                '0 2px 12px rgba(32, 16, 40, 0.92), 0 6px 24px rgba(32, 16, 40, 0.72)',
+            }}
+          >
+            <p className="font-sans text-[11px] font-semibold tracking-[0.14em] text-[#FFF3E0]">
               For {content.recipientName}
             </p>
             {content.birthdayDate.trim() && (
-              <p className="mt-0.5 font-letter-serif text-[14px] text-[#F5DFC0]/85">
+              <p className="mt-0.5 font-letter-serif text-[14px] text-[#F5DFC0]">
                 {content.birthdayDate}
               </p>
             )}
           </div>
         </header>
 
-        {/* Center Stage: Smooth Emotional Opening Lines -> Physical Table Envelope -> Silky Unfolded Stationery */}
+        {/* Center Stage: Smooth Borderless Emotional Opening Lines -> Physical Table Envelope -> Silky Unfolded Stationery */}
         <div className="mx-auto my-auto flex w-full max-w-[700px] flex-1 flex-col items-center justify-center py-2">
           {!letterState.isReading && opening1Opacity > 0.01 && (
             <div
               data-testid="letter-opening-1"
-              className="mx-auto max-w-2xl text-center select-none"
+              className="mx-auto max-w-2xl px-10 py-10 text-center select-none sm:px-14 sm:py-12"
               style={{
                 opacity: opening1Opacity,
                 transform: `translateY(${(1 - opening1Opacity) * 10}px)`,
-                textShadow: '0 3px 24px rgba(24, 16, 30, 0.92)',
+                background:
+                  'radial-gradient(closest-side at 50% 50%, rgba(28, 15, 38, 0.62) 0%, rgba(28, 15, 38, 0.24) 55%, rgba(28, 15, 38, 0) 100%)',
+                textShadow:
+                  '0 2px 12px rgba(20, 10, 28, 0.98), 0 6px 26px rgba(20, 10, 28, 0.88)',
               }}
             >
-              <p className="font-letter-serif text-2xl italic leading-relaxed text-[#F5DFC0] sm:text-4xl">
+              <p className="font-letter-serif text-[22px] italic leading-relaxed text-[#FFF3E0] sm:text-4xl">
                 There are some things that jokes can&apos;t quite explain...
               </p>
             </div>
@@ -242,14 +250,17 @@ export function Chapter5Letter({
           {!letterState.isReading && opening2Opacity > 0.01 && (
             <div
               data-testid="letter-opening-2"
-              className="mx-auto max-w-2xl text-center select-none"
+              className="mx-auto max-w-2xl px-10 py-10 text-center select-none sm:px-14 sm:py-12"
               style={{
                 opacity: opening2Opacity,
                 transform: `translateY(${(1 - opening2Opacity) * 10}px)`,
-                textShadow: '0 3px 24px rgba(24, 16, 30, 0.92)',
+                background:
+                  'radial-gradient(closest-side at 50% 50%, rgba(28, 15, 38, 0.62) 0%, rgba(28, 15, 38, 0.24) 55%, rgba(28, 15, 38, 0) 100%)',
+                textShadow:
+                  '0 2px 12px rgba(20, 10, 28, 0.98), 0 6px 26px rgba(20, 10, 28, 0.88)',
               }}
             >
-              <p className="font-letter-serif text-2xl leading-relaxed text-[#F5DFC0] sm:text-4xl">
+              <p className="font-letter-serif text-[22px] leading-relaxed text-[#FFF3E0] sm:text-4xl">
                 And this is probably one of them.
               </p>
             </div>
@@ -266,7 +277,7 @@ export function Chapter5Letter({
             >
               <article
                 data-testid="letter-paper-sheet"
-                className="letter-stationery-paper relative overflow-hidden rounded-[2px] border border-[#C98D83]/55 px-7 py-6 text-[#382A40] shadow-[0_32px_84px_rgba(18,12,24,0.48),0_4px_18px_rgba(214,164,94,0.18)] ring-1 ring-inset ring-[#C98D83]/22 sm:px-12 sm:py-8"
+                className="letter-stationery-paper relative overflow-hidden border border-[#C99B78]/65 px-6 py-6 text-[#2C1F34] sm:px-14 sm:py-10"
               >
                 {/* Delicate golden-hour light sheen gliding once across the freshly unfolded cotton paper */}
                 <span
@@ -274,27 +285,36 @@ export function Chapter5Letter({
                   className="letter-golden-sheen pointer-events-none absolute inset-y-0 left-0 w-1/2"
                 />
 
-                {/* Subtle inner double-rule deckle border accent */}
+                {/* Subtle blind-deboss inner hairline margin like fine bespoke letterpress stationery */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-2.5 border border-[#C98D83]/18 sm:inset-3.5"
+                  className="pointer-events-none absolute inset-2.5 border border-[#B98B6A]/22 sm:inset-4"
                 />
 
-                <div className="relative flex items-baseline justify-between border-b border-[#C98D83]/34 pb-3">
-                  <p className="font-ev-hand text-[30px] leading-none text-[#5E3A4A] sm:text-[34px]">
+                <div className="relative flex items-center justify-between gap-3 border-b border-[#B98B6A]/35 pb-3 sm:pb-3.5">
+                  <p className="font-ev-hand text-[28px] leading-none text-[#5B2E3E] sm:text-[36px]">
                     {salutation}
                   </p>
-                  {content.birthdayDate.trim() && (
-                    <span className="font-sans text-[11px] tracking-[0.08em] text-[#382A40]/60 select-none">
-                      {content.birthdayDate}
+                  <div className="flex items-center gap-3">
+                    {content.birthdayDate.trim() && (
+                      <span className="font-sans text-[10.5px] tracking-[0.08em] text-[#382A40]/65 select-none sm:text-[11px]">
+                        {content.birthdayDate}
+                      </span>
+                    )}
+                    {/* Subtle embossed burgundy wax crest stamp in top-right corner of stationery */}
+                    <span
+                      aria-hidden="true"
+                      className="hidden h-7 w-7 items-center justify-center rounded-full border border-[#8E354A]/45 bg-[#7E2538]/12 font-letter-serif text-[11px] font-semibold italic text-[#7E2538]/80 shadow-[inset_0_1px_2px_rgba(255,244,230,0.6)] sm:inline-flex"
+                    >
+                      {content.recipientName.trim().charAt(0).toUpperCase() || 'H'}
                     </span>
-                  )}
+                  </div>
                 </div>
 
                 {/* Clean literary serif body — generous height & hidden scrollbar track so ZERO white scrollbar ever appears */}
                 <div
                   data-testid="letter-typed-body"
-                  className="letter-scroll-clean relative mt-4 max-h-[66vh] overflow-y-auto font-letter-serif text-[15.5px] leading-[1.74] text-[#382A40] select-text sm:mt-5 sm:text-[17px]"
+                  className="letter-scroll-clean relative mt-4 max-h-[58vh] overflow-y-auto font-letter-serif text-[15px] leading-[1.72] text-[#2C1F34] select-text sm:mt-5 sm:max-h-[64vh] sm:text-[17.5px] sm:leading-[1.78]"
                 >
                   <Typewriter
                     key={`letter-${bodyAndSignOff}`}
@@ -310,17 +330,11 @@ export function Chapter5Letter({
                     }}
                   />
                 </div>
-
-                {!letterDone && (
-                  <p className="relative mt-3.5 text-right font-sans text-[11px] text-[#7A4F4B]/80 select-none">
-                    Click letter to reveal immediately
-                  </p>
-                )}
               </article>
 
               {/* Tactile Golden Hour Finale Trigger */}
               <div
-                className={`mt-5 flex flex-col items-center justify-center text-center transition-all duration-700 select-none ${
+                className={`mt-4 flex flex-col items-center justify-center text-center transition-all duration-700 select-none sm:mt-5 ${
                   letterDone
                     ? 'translate-y-0 opacity-100'
                     : 'pointer-events-none translate-y-3 opacity-0'
@@ -331,7 +345,7 @@ export function Chapter5Letter({
                   data-testid="letter-continue-finale-btn"
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={handleEnterFinaleClick}
-                  className="group inline-flex items-center gap-3 rounded-full border border-[#E8B978]/75 bg-[#382A40]/92 px-7 py-3.5 font-letter-serif text-[17px] text-[#F5DFC0] shadow-[0_16px_42px_rgba(20,12,26,0.52)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#F5DFC0] hover:bg-[#493654] cursor-pointer"
+                  className="group inline-flex items-center gap-2.5 rounded-full border border-[#E8B978]/75 bg-[#382A40]/92 px-6 py-3 font-letter-serif text-[15.5px] text-[#F5DFC0] shadow-[0_16px_42px_rgba(20,12,26,0.52)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#F5DFC0] hover:bg-[#493654] sm:gap-3 sm:px-7 sm:py-3.5 sm:text-[17px] cursor-pointer"
                 >
                   <span>I have one last surprise for you</span>
                   <ArrowRight
@@ -349,10 +363,13 @@ export function Chapter5Letter({
           {!letterState.isReading ? (
             <div className="mx-auto flex flex-col items-center gap-2.5 text-center">
               <div
-                className="flex items-center gap-2 font-sans text-[12px] tracking-[0.08em] text-[#F5DFC0]/88"
-                style={{ textShadow: '0 2px 14px rgba(24, 16, 30, 0.9)' }}
+                className="flex items-center gap-2 px-4 py-1 font-sans text-[12px] font-medium tracking-[0.06em] text-[#FFF3E0]"
+                style={{
+                  textShadow:
+                    '0 2px 12px rgba(24, 12, 32, 0.96), 0 4px 20px rgba(24, 12, 32, 0.85)',
+                }}
               >
-                <ChevronDown className="h-3.5 w-3.5 animate-bounce text-[#E8B978]" aria-hidden="true" />
+                <ChevronDown className="h-3.5 w-3.5 animate-bounce text-[#F2C988]" aria-hidden="true" />
                 <span>
                   {letterState.stage === 'opening-1' || letterState.stage === 'opening-2'
                     ? 'Scroll gently toward the table'
@@ -369,17 +386,13 @@ export function Chapter5Letter({
                   data-testid="letter-wax-seal-btn"
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={handleUnsealClick}
-                  className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-[#E8B978]/65 bg-[#382A40]/92 px-5 py-2.5 font-letter-serif text-[14px] text-[#F5DFC0] shadow-xl transition-all duration-300 hover:-translate-y-0.5 hover:border-[#F5DFC0] hover:bg-[#4C3857] cursor-pointer"
+                  className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-[#E8B978]/75 bg-[#382A40]/94 px-5 py-2.5 font-letter-serif text-[14px] text-[#FFF3E0] shadow-xl transition-all duration-300 hover:-translate-y-0.5 hover:border-[#FFF3E0] hover:bg-[#4C3857] cursor-pointer"
                 >
                   Break Wax Seal
                 </button>
               )}
             </div>
-          ) : (
-            <span className="font-sans text-[11px] font-medium tracking-[0.04em] text-[#382A40]/78">
-              {content.organisationName}
-            </span>
-          )}
+          ) : null}
         </footer>
       </div>
     </section>

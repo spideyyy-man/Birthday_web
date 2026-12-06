@@ -12,6 +12,7 @@ interface NavigationBarProps {
   completedChapters: ChapterId[];
   websiteTitle: string;
   isMuted: boolean;
+  hidePersonalize?: boolean;
   onSelectChapter: (chapter: ChapterId) => void;
   onSelectScene?: (scene: SceneId) => void;
   onToggleMute: () => void;
@@ -37,6 +38,7 @@ export function NavigationBar({
   activeScene,
   completedChapters,
   isMuted,
+  hidePersonalize = false,
   onSelectChapter,
   onSelectScene,
   onToggleMute,
@@ -109,21 +111,23 @@ export function NavigationBar({
           )}
         </button>
 
-        <button
-          type="button"
-          data-testid="open-personalize-btn"
-          onClick={onOpenSettings}
-          aria-label="Personalize birthday content"
-          style={{
-            backgroundColor: controlBg,
-            borderColor: controlBorder,
-            color: controlText,
-          }}
-          className="inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[11px] font-medium tracking-wide transition-opacity hover:opacity-100 opacity-75 cursor-pointer"
-        >
-          <SlidersHorizontal className="h-3 w-3" aria-hidden="true" />
-          <span className="hidden sm:inline">Personalize</span>
-        </button>
+        {!hidePersonalize && (
+          <button
+            type="button"
+            data-testid="open-personalize-btn"
+            onClick={onOpenSettings}
+            aria-label="Personalize birthday content"
+            style={{
+              backgroundColor: controlBg,
+              borderColor: controlBorder,
+              color: controlText,
+            }}
+            className="inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[11px] font-medium tracking-wide transition-opacity hover:opacity-100 opacity-75 cursor-pointer"
+          >
+            <SlidersHorizontal className="h-3 w-3" aria-hidden="true" />
+            <span className="hidden sm:inline">Personalize</span>
+          </button>
+        )}
 
         <button
           type="button"

@@ -142,52 +142,82 @@
   background-size: 20px 20px, 100% 100%;
 }
 
-/* Folded Peach Cream note sheet for Chapter 4 Twilight Garden Wishes */
+/* Folded Peach Cream physical note sheet for Chapter 4 Twilight Garden Wishes */
 .wish-paper-sheet {
   background-color: #F4DCC1;
   background-image:
+    radial-gradient(rgba(58, 38, 72, 0.032) 1px, transparent 0),
+    linear-gradient(
+      118deg,
+      rgba(255, 248, 236, 0.42) 0%,
+      rgba(244, 220, 193, 0) 48%,
+      rgba(73, 54, 93, 0.08) 100%
+    ),
     linear-gradient(
       180deg,
-      rgba(250, 238, 222, 0.98) 0%,
-      rgba(244, 220, 193, 0.98) 49.4%,
-      rgba(73, 54, 93, 0.14) 50%,
-      rgba(244, 220, 193, 0.98) 50.8%,
-      rgba(235, 206, 177, 0.97) 100%
+      rgba(251, 240, 224, 0.99) 0%,
+      rgba(244, 221, 194, 0.99) 49.1%,
+      rgba(73, 54, 93, 0.14) 49.9%,
+      rgba(255, 249, 238, 0.96) 50.6%,
+      rgba(235, 206, 177, 0.98) 100%
     );
+  background-size: 16px 16px, 100% 100%, 100% 100%;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 252, 246, 0.82),
+    inset 0 -1px 0 rgba(138, 98, 74, 0.24),
+    0 3px 0 #DFC09C,
+    0 24px 56px rgba(14, 8, 24, 0.54);
 }
 
-/* Fine golden-hour cotton stationery paper for the Personal Letter */
+/* Tactile 400gsm handmade golden-hour cotton stationery resting in warm directional window light */
 .letter-stationery-paper {
-  background-color: #F6E2C5;
+  background-color: #F6E4C9;
   background-image:
-    radial-gradient(rgba(56, 42, 64, 0.028) 1px, transparent 0),
+    radial-gradient(rgba(56, 42, 64, 0.038) 0.9px, transparent 0),
+    radial-gradient(rgba(255, 250, 240, 0.35) 0.8px, transparent 0),
+    linear-gradient(
+      118deg,
+      rgba(255, 248, 234, 0.56) 0%,
+      rgba(253, 240, 218, 0.16) 36%,
+      rgba(196, 146, 104, 0.08) 72%,
+      rgba(104, 68, 66, 0.14) 100%
+    ),
     linear-gradient(
       180deg,
-      rgba(253, 245, 232, 0.96) 0%,
-      rgba(247, 229, 202, 0.97) 32.6%,
-      rgba(168, 121, 96, 0.085) 33.2%,
-      rgba(255, 249, 238, 0.97) 33.8%,
-      rgba(246, 226, 198, 0.97) 66.2%,
-      rgba(168, 121, 96, 0.075) 66.8%,
-      rgba(255, 248, 236, 0.96) 67.4%,
-      rgba(239, 214, 180, 0.98) 100%
+      rgba(253, 246, 234, 0.98) 0%,
+      rgba(247, 231, 206, 0.98) 32.4%,
+      rgba(126, 84, 72, 0.12) 33.1%,
+      rgba(255, 251, 242, 0.98) 33.8%,
+      rgba(246, 228, 201, 0.98) 65.8%,
+      rgba(126, 84, 72, 0.11) 66.5%,
+      rgba(255, 250, 240, 0.98) 67.2%,
+      rgba(238, 214, 182, 0.99) 100%
     );
-  background-size: 22px 22px, 100% 100%;
+  background-size: 18px 18px, 27px 27px, 100% 100%, 100% 100%;
+  background-position: 0 0, 9px 11px, 0 0, 0 0;
+  border-radius: 3px 2px 3px 2px;
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 253, 248, 0.85),
+    inset -1px -1px 0 rgba(164, 118, 86, 0.28),
+    1px 2px 0 rgba(226, 198, 162, 0.95),
+    2px 4px 0 rgba(196, 162, 126, 0.72),
+    0 22px 46px rgba(24, 12, 26, 0.44),
+    0 42px 86px rgba(18, 9, 22, 0.36);
 }
 
 /* Smooth physical paper unfold entrance for the Personal Letter */
 @keyframes letter-unfold-enter {
   0% {
     opacity: 0;
-    transform: perspective(1200px) translateY(34px) rotateX(-16deg) scale(0.93);
+    transform: perspective(1350px) translateY(34px) rotateX(-16deg) rotateZ(-0.8deg) scale(0.93);
   }
   58% {
     opacity: 1;
-    transform: perspective(1200px) translateY(-3px) rotateX(1.5deg) scale(1.005);
+    transform: perspective(1350px) translateY(-3px) rotateX(1.2deg) rotateZ(-0.22deg) scale(1.004);
   }
   100% {
     opacity: 1;
-    transform: perspective(1200px) translateY(0) rotateX(0deg) scale(1);
+    transform: perspective(1350px) translateY(0) rotateX(0.4deg) rotateZ(-0.24deg) scale(1);
   }
 }
 

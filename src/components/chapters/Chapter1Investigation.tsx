@@ -19,6 +19,7 @@ export interface Chapter1TypewriterSync {
 
 interface Chapter1InvestigationProps {
   content: BirthdayContentConfig;
+  sceneReady?: boolean;
   skipAnimations: boolean;
   reducedMotion: boolean;
   onSyncTypewriter: (sync: Chapter1TypewriterSync) => void;
@@ -28,6 +29,7 @@ interface Chapter1InvestigationProps {
 
 export function Chapter1Investigation({
   content,
+  sceneReady = true,
   skipAnimations,
   reducedMotion,
   onSyncTypewriter,
@@ -136,13 +138,14 @@ export function Chapter1Investigation({
       return;
     }
 
+    if (!sceneReady) return;
     if (stampState !== 'hidden') return;
 
     const target = sentences[sentenceIndex] ?? '';
     if (charCount < target.length) {
       const delay =
         charCount === 0 && sentenceIndex === 0
-          ? 520
+          ? 420
           : computeTypewriterDelay(target, charCount, 36, 52, Math.random());
 
       schedule(() => {
@@ -175,6 +178,7 @@ export function Chapter1Investigation({
       clearTimers();
     };
   }, [
+    sceneReady,
     sentenceIndex,
     charCount,
     stampState,
@@ -260,23 +264,26 @@ export function Chapter1Investigation({
         {visibleText} {stampState === 'stamped' ? content.status : ''}
       </div>
 
-      {/* Top-Left Editorial Investigation Header — Cormorant Garamond + IBM Plex Mono */}
-      <div className="flex w-full max-w-[1400px] items-start justify-between gap-4 pr-36">
+      {/* Top-Left Editorial Investigation Header — Borderless Natural Typography */}
+      <div className="flex w-full max-w-[1400px] items-start justify-between gap-4 pr-28 sm:pr-36">
         <div
-          className="pointer-events-none max-w-[265px] md:max-w-[295px]"
-          style={{ textShadow: '0 2px 18px rgba(10, 4, 6, 0.85)' }}
+          className="pointer-events-none max-w-[260px] sm:max-w-[310px] md:max-w-[340px]"
+          style={{
+            textShadow:
+              '0 2px 10px rgba(10, 4, 6, 0.96), 0 6px 26px rgba(10, 4, 6, 0.82)',
+          }}
         >
-          <p className="font-inv-mono text-[11px] tracking-[0.14em] text-[#C29A65]">
-            {content.caseNumber} · {content.organisationName}
+          <p className="font-inv-mono text-[10px] font-medium tracking-[0.14em] text-[#E6C084] sm:text-[11px]">
+            {content.organisationName}
           </p>
-          <h1 className="mt-1.5 font-inv-heading text-[26px] font-medium leading-[1.08] tracking-[-0.01em] text-[#E8DCC7] md:text-[34px]">
+          <h1 className="mt-1.5 font-inv-heading text-[22px] font-medium leading-[1.08] tracking-[-0.01em] text-[#FFF7EA] sm:text-[28px] md:text-[34px]">
             {headline}
           </h1>
           {stampState === 'stamped' && (
             <button
               type="button"
               onClick={handleReplay}
-              className="pointer-events-auto mt-2.5 inline-flex items-center gap-1.5 font-inv-mono text-[11px] tracking-[0.08em] text-[#C29A65]/85 transition-colors hover:text-[#E8DCC7] cursor-pointer"
+              className="pointer-events-auto mt-2.5 inline-flex items-center gap-1.5 font-inv-mono text-[11px] font-medium tracking-[0.08em] text-[#EBC890] transition-colors hover:text-[#FFF7EA] cursor-pointer"
             >
               <RotateCcw className="h-3 w-3" aria-hidden="true" />
               <span>Replay dictation</span>
@@ -285,7 +292,7 @@ export function Chapter1Investigation({
         </div>
       </div>
 
-      {/* Full-Screen Unobstructed Center Hit Zone while typing — tap paper to finish line */}
+      {/* Full-Screen Unobstructed Center Hit Zone while typing — clicking paper still advances naturally */}
       <div
         className={`mx-auto my-auto flex w-full flex-1 items-center justify-center ${
           stampState === 'hidden' ? 'pointer-events-auto cursor-pointer' : 'pointer-events-none'
@@ -310,17 +317,8 @@ export function Chapter1Investigation({
         }
       />
 
-      {/* Bottom Action Bar — tap-to-advance hint while typing; clear prominent button once stamped */}
-      <div className="mx-auto flex w-full max-w-[1400px] items-end justify-center">
-        {stampState === 'hidden' && (
-          <p
-            className="pointer-events-none font-inv-mono text-[11px] text-[#E8DCC7]/65"
-            style={{ textShadow: '0 2px 12px rgba(10, 4, 6, 0.9)' }}
-          >
-            Tap paper to advance
-          </p>
-        )}
-
+      {/* Bottom Action Bar — clean unobstructed stage while typing; clear prominent button once stamped */}
+      <div className="mx-auto flex min-h-[52px] w-full max-w-[1400px] items-end justify-center">
         {stampState === 'stamped' && (
           <div
             data-testid="ch1-approved-stamp"
@@ -331,10 +329,10 @@ export function Chapter1Investigation({
               data-testid="ch1-continue-btn"
               onMouseDown={(e) => e.preventDefault()}
               onClick={handleOpenCaseFile}
-              className="group relative inline-flex min-h-[50px] items-center gap-3.5 rounded-md border border-[#E8DCC7]/80 bg-[#C29A65] px-7 py-3 text-left text-[#211A1B] shadow-[0_14px_38px_rgba(12,6,8,0.65)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#D4AE7A] cursor-pointer"
+              className="group relative inline-flex min-h-[48px] items-center gap-3 rounded-md border border-[#E8DCC7]/80 bg-[#C29A65] px-6 py-2.5 text-left text-[#211A1B] shadow-[0_14px_38px_rgba(12,6,8,0.65)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#D4AE7A] sm:min-h-[50px] sm:gap-3.5 sm:px-7 sm:py-3 cursor-pointer"
             >
               <FolderOpen className="h-4 w-4 text-[#211A1B]" aria-hidden="true" />
-              <span className="font-inv-heading text-[20px] font-semibold leading-none tracking-[0.01em] text-[#211A1B]">
+              <span className="font-inv-heading text-[18px] font-semibold leading-none tracking-[0.01em] text-[#211A1B] sm:text-[20px]">
                 {content.chapter1.ctaLabel || 'View the Evidence'}
               </span>
               <ArrowRight
