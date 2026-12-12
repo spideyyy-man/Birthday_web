@@ -6,8 +6,7 @@ import {
   Download,
   Eye,
   FileUp,
-  Flame,
-  Link2,
+  Flame,
   RotateCcw,
   Share2,
   Upload,
@@ -19,11 +18,11 @@ import {
 } from '../config/birthdayContent';
 import type { SceneId } from '../config/themeTokens';
 import {
-  buildShareableGiftUrl,
   compressImageFile,
   estimateContentBytes,
   parseImportedJsonConfig,
 } from '../core/personalizationCodec';
+import { SendGiftPanel } from './SendGiftPanel';
 
 interface PersonalizeDrawerProps {
   open: boolean;
@@ -44,6 +43,7 @@ interface PersonalizeDrawerProps {
 }
 
 type EditorTab =
+  | 'quick'
   | 'basics'
   | 'evidence'
   | 'stars'
@@ -85,10 +85,8 @@ export function PersonalizeDrawer({
   onToggleSkipAnimations,
   onToggleFallback2D,
 }: PersonalizeDrawerProps) {
-  const [activeTab, setActiveTab] = useState<EditorTab>('basics');
+  const [activeTab, setActiveTab] = useState<EditorTab>('quick');
   const [copiedJson, setCopiedJson] = useState(false);
-  const [copiedLink, setCopiedLink] = useState(false);
-  const [shareRecipientMode, setShareRecipientMode] = useState(true);
   const [confirmingReset, setConfirmingReset] = useState(false);
 
   const [uploadingId, setUploadingId] = useState<string | null>(null);
@@ -118,16 +116,6 @@ export function PersonalizeDrawer({
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [open, onClose]);
-
-  const shareInfo = useMemo(() => {
-    const baseHref =
-      typeof window !== 'undefined'
-        ? `${window.location.origin}${window.location.pathname}`
-        : 'https://example.com/';
-    return buildShareableGiftUrl(baseHref, content, {
-      recipientMode: shareRecipientMode,
-    });
-  }, [content, shareRecipientMode]);
 
   const storageKb = useMemo(() => {
     return Math.max(1, Math.round(estimateContentBytes(content) / 1024));
@@ -203,16 +191,6 @@ export function PersonalizeDrawer({
     }
   };
 
-  const handleCopyShareLink = async () => {
-    try {
-      await navigator.clipboard.writeText(shareInfo.url);
-      setCopiedLink(true);
-      window.setTimeout(() => setCopiedLink(false), 2400);
-    } catch {
-      // Fallback: user can copy directly from the readonly link input
-    }
-  };
-
   const handleDownloadJsonFile = () => {
     const safeName = (content.recipientName || 'birthday')
       .toLowerCase()
@@ -268,6 +246,7 @@ export function PersonalizeDrawer({
   };
 
   const tabs: Array<{ id: EditorTab; label: string }> = [
+    { id: 'quick', label: 'Quick' },
     { id: 'basics', label: 'Basics' },
     { id: 'evidence', label: 'Evidence' },
     { id: 'stars', label: 'Traits' },
@@ -404,12 +383,134 @@ export function PersonalizeDrawer({
 
         {/* Scrollable Body */}
         <div className="flex-1 space-y-5 overflow-y-auto px-5 py-5 sm:px-6 editorial-scroll">
+          {activeTab === 'quick' && (
+            <div className="space-y-5">
+              <p className="text-xs leading-relaxed text-[#B8A894]">
+                Just the essentials. Everything else already has a good default; fine-tune it in the
+                other tabs if you like.
+              </p>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <label className="block">
+                  <span className="text-xs font-medium text-[#C29A65]">Their name</span>
+                  <input
+                    type="text"
+                    data-testid="quick-recipient-input"
+                    value={content.recipientName}
+                    onChange={(e) => onUpdateContent({ ...content, recipientName: e.target.value })}
+                    className={INPUT_CLASS}
+                  />
+                </label>
+                <label className="block">
+                  <span className="text-xs font-medium text-[#C29A65]">Your name</span>
+                  <input
+                    type="text"
+                    placeholder="Optional"
+                    value={content.senderName}
+                    onChange={(e) => onUpdateContent({ ...content, senderName: e.target.value })}
+                    className={INPUT_CLASS}
+                  />
+                </label>
+              </div>
+
+              <label className="block">
+                <span className="text-xs font-medium text-[#C29A65]">Opens on (optional)</span>
+                <input
+                  type="date"
+                  data-testid="quick-opens-on-input"
+                  value={content.opensOn ?? ''}
+                  onChange={(e) => onUpdateContent({ ...content, opensOn: e.target.value || undefined })}
+                  className={INPUT_CLASS}
+                />
+                <span className="mt-1 block text-[11px] text-[#8E7F75]">
+                  Before this day they see a countdown. Leave it empty to let them open it right away.
+                </span>
+              </label>
+
+              <fieldset className="space-y-3">
+                <legend className="text-xs font-medium text-[#C29A65]">Photos and memories</legend>
+                {uploadError && (
+                  <p
+                    role="alert"
+                    className="flex items-start gap-2 rounded-md border border-[#D47A6A]/40 bg-[#4A2220]/50 px-3 py-2 text-[11px] text-[#FADAD4]"
+                  >
+                    <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#F29C8E]" aria-hidden="true" />
+                    <span>{uploadError}</span>
+                  </p>
+                )}
+                {content.chapter2.items.map((item, idx) => (
+                  <div key={item.id} className="flex items-start gap-3">
+                    <div className="h-14 w-14 shrink-0 overflow-hidden rounded-md border border-[#E8DCC7]/20 bg-[#141012]">
+                      {item.imageUrl && (
+                        <img src={item.imageUrl} alt="" className="h-full w-full object-cover" />
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[#E8DCC7]/22 px-2.5 py-1 text-[11px] font-medium text-[#E8DCC7] transition-colors hover:border-[#C29A65] hover:text-[#C29A65] focus-within:border-[#C29A65]">
+                        <Upload className="h-3 w-3" aria-hidden="true" />
+                        <span>
+                          {uploadingId === item.id
+                            ? 'Compressing…'
+                            : item.imageUrl?.startsWith('data:')
+                              ? `Change photo ${idx + 1}`
+                              : `Choose photo ${idx + 1}`}
+                        </span>
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          disabled={uploadingId === item.id}
+                          className="sr-only"
+                          onChange={(e) => void handlePhotoUpload(item.id, e)}
+                        />
+                      </label>
+                      <input
+                        type="text"
+                        aria-label={`One line about memory ${idx + 1}`}
+                        placeholder="One line about this memory"
+                        value={item.personalMessage}
+                        onChange={(e) =>
+                          onUpdateContent({
+                            ...content,
+                            chapter2: {
+                              ...content.chapter2,
+                              items: content.chapter2.items.map((it) =>
+                                it.id === item.id ? { ...it, personalMessage: e.target.value } : it
+                              ),
+                            },
+                          })
+                        }
+                        className={SMALL_INPUT_CLASS}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </fieldset>
+
+              <label className="block">
+                <span className="text-xs font-medium text-[#C29A65]">Your letter</span>
+                <textarea
+                  rows={6}
+                  value={content.chapter4.letterBody}
+                  onChange={(e) =>
+                    onUpdateContent({
+                      ...content,
+                      chapter4: { ...content.chapter4, letterBody: e.target.value },
+                    })
+                  }
+                  className={INPUT_CLASS}
+                />
+              </label>
+
+              <SendGiftPanel content={content} />
+            </div>
+          )}
+
           {activeTab === 'basics' && (
             <>
               <p className="text-xs leading-relaxed text-[#B8A894]">
                 Edit any detail below. Changes update live across all six 3D worlds and save
-                automatically in your browser. Use <strong className="text-[#E8DCC7]">Share Gift</strong>{' '}
-                when you&apos;re ready to send it.
+                automatically in your browser. Use <strong className="text-[#E8DCC7]">Send gift</strong>{' '}
+                in the Quick tab when you&apos;re ready to send it.
               </p>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -1000,77 +1101,7 @@ export function PersonalizeDrawer({
 
           {activeTab === 'share' && (
             <div className="space-y-5">
-              {/* Shareable Gift Link Card */}
-              <div className="space-y-3 rounded-lg border border-[#C29A65]/30 bg-[#191314] p-4">
-                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#C29A65]">
-                  <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Shareable Gift Link</span>
-                </div>
-                <p className="text-xs leading-relaxed text-[#B8A894]">
-                  Send this link directly to{' '}
-                  <strong className="text-[#E8DCC7]">{content.recipientName || 'your friend'}</strong>.
-                  All custom text, headings, candle count, gift colors, and web photo URLs are
-                  encoded right inside the link.
-                </p>
-
-                <label className="flex items-start justify-between gap-3 rounded-md border border-[#E8DCC7]/12 bg-white/[0.02] px-3 py-2.5 cursor-pointer">
-                  <div>
-                    <span className="block text-xs font-medium text-[#E8DCC7]">
-                      Recipient Mode (hide Personalize button)
-                    </span>
-                    <span className="mt-0.5 block text-[11px] text-[#8E7F75]">
-                      Keeps the gift immersive so they don&apos;t see editor controls.
-                    </span>
-                  </div>
-                  <input
-                    type="checkbox"
-                    data-testid="share-recipient-mode-toggle"
-                    checked={shareRecipientMode}
-                    onChange={(e) => setShareRecipientMode(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 accent-[#C29A65]"
-                  />
-                </label>
-
-                <div className="flex items-center gap-2">
-                  <input
-                    type="text"
-                    readOnly
-                    data-testid="share-gift-url-input"
-                    aria-label="Shareable gift URL"
-                    value={shareInfo.url}
-                    onFocus={(e) => e.currentTarget.select()}
-                    className="min-w-0 flex-1 rounded-md border border-[#E8DCC7]/16 bg-[#120D0E] px-3 py-2 font-mono text-[11px] text-[#D7C6B4] focus:border-[#C29A65] focus:outline-none"
-                  />
-                  <button
-                    type="button"
-                    data-testid="copy-share-link-btn"
-                    onClick={() => void handleCopyShareLink()}
-                    className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-md bg-[#C29A65] px-3.5 py-1.5 text-xs font-semibold text-[#211A1B] transition-colors hover:bg-[#D4AE7A] cursor-pointer"
-                  >
-                    {copiedLink ? (
-                      <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                    ) : (
-                      <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    )}
-                    <span>{copiedLink ? 'Copied!' : 'Copy Link'}</span>
-                  </button>
-                </div>
-
-                {shareInfo.hasLocalUploads && (
-                  <p className="rounded-md border border-[#C29A65]/25 bg-[#C29A65]/8 px-3 py-2 text-[11px] leading-relaxed text-[#E6C084]">
-                    Local uploaded photos stay in your browser and aren&apos;t embedded in URLs. To
-                    include custom photos in a link, paste public image URLs in the Evidence tab — or
-                    export a <strong className="text-[#FFF4E2]">.json Gift File</strong> below.
-                  </p>
-                )}
-
-                {shareInfo.isTooLong && (
-                  <p className="text-[11px] text-[#F29C8E]">
-                    This link is quite long — some chat apps may truncate very long URLs. Downloading
-                    a .json gift file is safer for very long letters.
-                  </p>
-                )}
-              </div>
+              <SendGiftPanel content={content} />
 
               {/* Export & Import Gift File (.json) */}
               <div className="space-y-3 rounded-lg border border-[#E8DCC7]/14 bg-white/[0.02] p-4">

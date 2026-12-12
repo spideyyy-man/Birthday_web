@@ -20,10 +20,10 @@ import {
   sceneToNavChapter,
   type ExperienceProgress,
 } from './core/experienceState';
-import {
-  clampCandleCount,
-  parseGiftFromLocation,
-} from './core/personalizationCodec';
+import { clampCandleCount } from './core/personalizationCodec';
+import { fetchGift, giftApiConfigFromEnv } from './core/giftApi';
+import { msUntilUnlock } from './core/giftLock';
+import { GiftLocked } from './components/GiftLocked';
 import { audioManager } from './core/audioManager';
 import type { SceneInteractionState } from './three/chapterBuilders';
 import { SceneViewport, type SceneHitPayload } from './three/SceneViewport';
@@ -40,7 +40,13 @@ import { Chapter4Wishes } from './components/chapters/Chapter4Wishes';
 import { Chapter5Letter } from './components/chapters/Chapter5Letter';
 import { Chapter5Finale } from './components/chapters/Chapter5Finale';
 
-export default function App() {
+interface ExperienceProps {
+  initialContent: BirthdayContentConfig;
+  /** True when opened from a sent gift link: editor controls stay hidden. */
+  recipientMode: boolean;
+}
+
+function Experience({ initialContent, recipientMode }: ExperienceProps) {
   const initialRoute = useMemo(
     () =>
       typeof window !== 'undefined'
@@ -54,20 +60,10 @@ export default function App() {
     []
   );
 
-  const initialGift = useMemo(
-    () =>
-      typeof window !== 'undefined'
-        ? parseGiftFromLocation(window.location.search, window.location.hash)
-        : { content: null, recipientMode: false },
-    []
-  );
-
-  const [content, setContent] = useState<BirthdayContentConfig>(
-    () => initialGift.content ?? loadSavedContent()
-  );
+  const [content, setContent] = useState<BirthdayContentConfig>(initialContent);
   const [recipientPreview, setRecipientPreview] = useState<boolean>(false);
   const [storageWarning, setStorageWarning] = useState<string | null>(null);
-  const isRecipientMode = initialGift.recipientMode || recipientPreview;
+  const isRecipientMode = recipientMode || recipientPreview;
 
   const [progress, setProgress] = useState<ExperienceProgress>(() =>
     createInitialProgress(
@@ -503,7 +499,7 @@ export default function App() {
       />
 
       {/* Discreet exit pill ONLY when the creator manually toggled Recipient Preview */}
-      {recipientPreview && !initialGift.recipientMode && (
+      {recipientPreview && !recipientMode && (
         <button
           type="button"
           data-testid="exit-recipient-preview-btn"
@@ -626,5 +622,112 @@ export default function App() {
         onToggleFallback2D={setFallback2D}
       />
     </div>
+  );
+}
+
+type GiftStatus =
+  | { kind: 'loading' }
+  | { kind: 'ready'; content: BirthdayContentConfig; locked: boolean }
+  | { kind: 'missing' }
+  | { kind: 'error'; message: string };
+
+function GiftStatusScreen({ title, detail, onRetry }: { title: string; detail?: string; onRetry?: () => void }) {
+  return (
+    <main className="flex min-h-screen w-full items-center justify-center bg-[#181316] px-6 text-center text-[#E8DCC7]">
+      <div className="max-w-md" role="status">
+        <h1 className="font-display text-2xl font-medium sm:text-3xl">{title}</h1>
+        {detail && <p className="mt-3 text-sm text-[#B8A894]">{detail}</p>}
+        {onRetry && (
+          <button
+            type="button"
+            onClick={onRetry}
+            className="mt-6 rounded-full border border-[#C29A65]/50 px-5 py-2 text-sm font-medium text-[#E8DCC7] transition-colors hover:border-[#C29A65] hover:text-[#C29A65] cursor-pointer"
+          >
+            Try again
+          </button>
+        )}
+      </div>
+    </main>
+  );
+}
+
+/** Loads a sent gift from its short link (?g=<id>) and shows it to the receiver. */
+function RemoteGift({ id }: { id: string }) {
+  const [status, setStatus] = useState<GiftStatus>({ kind: 'loading' });
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    const cfg = giftApiConfigFromEnv();
+    if (!cfg) {
+      setStatus({ kind: 'error', message: 'This site is missing its gift server settings.' });
+      return;
+    }
+    let cancelled = false;
+    setStatus({ kind: 'loading' });
+    fetchGift(cfg, id).then(
+      (content) => {
+        if (cancelled) return;
+        setStatus(
+          content
+            ? { kind: 'ready', content, locked: msUntilUnlock(content.opensOn, new Date()) > 0 }
+            : { kind: 'missing' }
+        );
+      },
+      (err: unknown) => {
+        if (!cancelled) {
+          setStatus({ kind: 'error', message: err instanceof Error ? err.message : 'Something went wrong.' });
+        }
+      }
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [id, attempt]);
+
+  const handleUnlock = useCallback(() => {
+    setStatus((s) => (s.kind === 'ready' ? { ...s, locked: false } : s));
+  }, []);
+
+  switch (status.kind) {
+    case 'loading':
+      return <GiftStatusScreen title="Unwrapping your gift…" />;
+    case 'missing':
+      return (
+        <GiftStatusScreen
+          title="This gift link doesn't work"
+          detail="Check that you copied the whole link, or ask the sender to share it again."
+        />
+      );
+    case 'error':
+      return (
+        <GiftStatusScreen
+          title="We couldn't open this gift"
+          detail={status.message}
+          onRetry={() => setAttempt((n) => n + 1)}
+        />
+      );
+    case 'ready':
+      return status.locked ? (
+        <GiftLocked
+          recipientName={status.content.recipientName}
+          opensOn={status.content.opensOn}
+          onUnlock={handleUnlock}
+        />
+      ) : (
+        <Experience initialContent={status.content} recipientMode />
+      );
+  }
+}
+
+export default function App() {
+  const giftId = useMemo(
+    () => (typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('g')),
+    []
+  );
+  const savedContent = useMemo(() => (giftId === null ? loadSavedContent() : null), [giftId]);
+  return giftId !== null ? (
+    <RemoteGift id={giftId} />
+  ) : (
+    <Experience initialContent={savedContent ?? DEFAULT_BIRTHDAY_CONTENT} recipientMode={false} />
   );
 }

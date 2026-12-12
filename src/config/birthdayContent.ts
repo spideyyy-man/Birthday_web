@@ -65,6 +65,8 @@ export interface BirthdayContentConfig {
   recipientName: string;
   senderName: string;
   birthdayDate: string;
+  /** Optional YYYY-MM-DD: the gift stays locked behind a countdown until local midnight of this day. */
+  opensOn?: string;
   caseNumber: string;
   classification: string;
   status: string;
