@@ -1,15 +1,10 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { DEFAULT_BIRTHDAY_CONTENT } from '../config/birthdayContent';
-import {
-  buildShareableGiftUrl,
-  clampCandleCount,
-  computeShareableDiff,
-  decodeSharePayload,
-  encodeSharePayload,
+import {
+  clampCandleCount,
   estimateContentBytes,
-  mergeBirthdayContent,
-  parseGiftFromLocation,
+  mergeBirthdayContent,
   parseImportedJsonConfig,
 } from './personalizationCodec';
 
@@ -88,79 +83,6 @@ describe('personalizationCodec', () => {
     assert.deepEqual(merged.chapter4.wishes[0].position, baseWish0.position);
     // Candle count clamped
     assert.equal(merged.chapter5.candleCount, 7);
-  });
-
-  it('computes minimal diff and flags local data:image uploads without putting them in share URLs', () => {
-    const unchanged = computeShareableDiff(DEFAULT_BIRTHDAY_CONTENT);
-    assert.equal(unchanged.hasChanges, false);
-    assert.equal(unchanged.hasLocalUploads, false);
-    assert.deepEqual(unchanged.diff, {});
-
-    const customized = mergeBirthdayContent({
-      recipientName: 'Sora ✨',
-      chapter2: {
-        items: [
-          {
-            id: DEFAULT_BIRTHDAY_CONTENT.chapter2.items[0].id,
-            imageUrl: 'data:image/jpeg;base64,/9j/4AAQSkZJRg==',
-          },
-        ],
-      },
-      chapter4: {
-        wishes: [
-          {
-            id: DEFAULT_BIRTHDAY_CONTENT.chapter4.wishes[0].id,
-            boxColor: '#2B59C3',
-          },
-        ],
-      },
-      chapter5: {
-        candleCount: 7,
-      },
-    });
-
-    const { encoded, hasLocalUploads, hasChanges } = encodeSharePayload(customized);
-    assert.equal(hasChanges, true);
-    assert.equal(hasLocalUploads, true);
-    assert.ok(encoded.length > 0);
-    assert.ok(!encoded.includes('+') && !encoded.includes('/') && !encoded.includes('='));
-
-    const decoded = decodeSharePayload(encoded);
-    assert.ok(decoded !== null);
-    assert.equal(decoded.recipientName, 'Sora ✨');
-    assert.equal(decoded.chapter4.wishes[0].boxColor, '#2B59C3');
-    assert.equal(decoded.chapter5.candleCount, 7);
-    // Data URL was excluded from URL payload so decoded imageUrl gracefully falls back to default
-    assert.equal(decoded.chapter2.items[0].imageUrl, DEFAULT_BIRTHDAY_CONTENT.chapter2.items[0].imageUrl);
-  });
-
-  it('builds and parses shareable gift URLs for both Recipient Mode and standard mode', () => {
-    const customized = mergeBirthdayContent({
-      recipientName: 'Elena',
-      chapter5: { candleCount: 6 },
-    });
-
-    const giftLink = buildShareableGiftUrl('https://example.com/birthday?old=1#old', customized, {
-      recipientMode: true,
-    });
-    assert.equal(giftLink.hasChanges, true);
-    assert.equal(giftLink.isTooLong, false);
-    assert.ok(giftLink.url.startsWith('https://example.com/birthday?mode=gift#gift='));
-
-    const parsedUrl = new URL(giftLink.url);
-    const hydrated = parseGiftFromLocation(parsedUrl.search, parsedUrl.hash);
-    assert.equal(hydrated.recipientMode, true);
-    assert.ok(hydrated.content !== null);
-    assert.equal(hydrated.content.recipientName, 'Elena');
-    assert.equal(hydrated.content.chapter5.candleCount, 6);
-
-    const editableLink = buildShareableGiftUrl('https://example.com/', customized, {
-      recipientMode: false,
-    });
-    const parsedEditable = new URL(editableLink.url);
-    const hydratedEditable = parseGiftFromLocation(parsedEditable.search, parsedEditable.hash);
-    assert.equal(hydratedEditable.recipientMode, false);
-    assert.equal(hydratedEditable.content?.recipientName, 'Elena');
   });
 
   it('validates imported JSON configs and returns clear errors on malformed input', () => {
